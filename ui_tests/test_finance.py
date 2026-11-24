@@ -21,7 +21,7 @@ def sample_transactions(controller):
     funded_wallet(controller)
     for amount, category, description in (
         (25, "food", "Grocery run"),
-        (30, "utility", "Utility payment"),
+        (30, "utility", "Electric bill"),
         (10, "transport", "Bus pass"),
     ):
         controller.add_transaction("Wallet", "expense", amount, category, description)

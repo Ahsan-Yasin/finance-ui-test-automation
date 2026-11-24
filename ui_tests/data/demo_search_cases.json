@@ -2,7 +2,7 @@
   "sqlite": {
     "utilities": {
       "query": "UTILITY",
-      "expected_description": "Utility payment"
+      "expected_description": "Electric bill"
     }
   },
   "redis": {

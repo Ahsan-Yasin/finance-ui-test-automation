@@ -27,3 +27,10 @@ Feature: Search the transaction ledger
     Then I see the empty search message
     When I clear the search
     Then all 3 sample transactions are listed
+
+  @smoke
+  Scenario: Find transactions by account name
+    Given Wallet contains the sample transactions
+    And I open the Transactions screen
+    When I search transactions for " WALLET "
+    Then all 3 sample transactions are listed

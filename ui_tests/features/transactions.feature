@@ -29,6 +29,7 @@ Feature: Record a transaction
       | 12     | transfer | The transfer category is reserved for transfers between accounts |
       | 125    | food     | Insufficient funds in 'Wallet': balance 100.00, requested 125.00 |
 
+  @evidence
   Scenario: Record a transaction on a narrow screen
     Given Wallet has an opening balance of 100 USD
     And I use a 320 pixel wide viewport
