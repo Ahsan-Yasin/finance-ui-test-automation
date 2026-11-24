@@ -83,6 +83,24 @@ jobs:
           python -m pytest ui_tests --browser ${{ matrix.browser }}
           --tracing=retain-on-failure --screenshot=only-on-failure --output=artifacts/playwright
           --alluredir=artifacts/allure-results --clean-alluredir
+      - name: Verify report evidence
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          directory = Path("artifacts/allure-results")
+          attachments = {}
+          for result in directory.glob("*-result.json"):
+              for attachment in json.loads(result.read_text(encoding="utf-8")).get("attachments", []):
+                  if (directory / attachment["source"]).stat().st_size:
+                      attachments[attachment["name"]] = attachment["type"]
+          if attachments.get("Browser screenshot") != "image/png":
+              raise SystemExit("Allure is missing the browser screenshot")
+          if attachments.get("Execution and browser log") != "text/plain":
+              raise SystemExit("Allure is missing the browser execution log")
+          PY
       - name: Build Allure report
         if: ${{ !cancelled() && hashFiles('artifacts/allure-results/*-result.json') != '' }}
         run: npx --yes allure-commandline@2.46.2 generate artifacts/allure-results --clean --single-file -o artifacts/allure-report
