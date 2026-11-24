@@ -61,6 +61,16 @@ def record_transaction(transactions_page, kind, amount, category, description):
     transactions_page.record("Wallet", kind, amount, category, description)
 
 
+@when(
+    parsers.parse(
+        'I record an "{kind}" of "{amount}" in "{category}" with description "{description}" '
+        "and press Enter from the description field"
+    )
+)
+def record_transaction_from_description(transactions_page, kind, amount, category, description):
+    transactions_page.record_from_description("Wallet", kind, amount, category, description)
+
+
 @when(parsers.parse('I search transactions for "{query}"'))
 def search_transactions(transactions_page, query):
     transactions_page.search(query)

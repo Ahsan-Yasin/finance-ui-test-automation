@@ -52,12 +52,23 @@ class TransactionsPage(FinancePage):
         self.empty = page.get_by_text("No transactions yet.", exact=True)
 
     def record(self, account: str, kind: str, amount: str, category: str, description: str) -> None:
+        self._fill_transaction(account, kind, amount, category, description)
+        self.submit(self.form, "Save transaction")
+
+    def record_from_description(
+        self, account: str, kind: str, amount: str, category: str, description: str
+    ) -> None:
+        self._fill_transaction(account, kind, amount, category, description)
+        self.form.get_by_label("Description").press("Enter")
+
+    def _fill_transaction(
+        self, account: str, kind: str, amount: str, category: str, description: str
+    ) -> None:
         self.form.get_by_label("Account", exact=True).select_option(label=account)
         self.form.get_by_label("Type").select_option(kind)
         self.form.get_by_label("Amount").fill(amount)
         self.form.get_by_label("Category").fill(category)
         self.form.get_by_label("Description").fill(description)
-        self.submit(self.form, "Save transaction")
 
     def search(self, query: str) -> None:
         self.search_form.get_by_label("Search transactions").fill(query)

@@ -15,6 +15,14 @@ Feature: Record a transaction
       | expense | 12.50  | food     | Lunch         | -$12.50 | $87.50 USD |
       | income  | 40     | salary   | Weekend shift | +$40.00 | $140.00 USD |
 
+  @smoke
+  Scenario: Submit a transaction by pressing Enter from its description field
+    Given Wallet has an opening balance of 100 USD
+    And I open the Transactions screen
+    When I record an "expense" of "5" in "transport" with description "Train fare" and press Enter from the description field
+    Then the ledger shows "Train fare" with amount "-$5.00"
+    And the Wallet account balance is "$95.00 USD"
+
   Scenario Outline: Reject transactions that would leave an invalid ledger
     Given Wallet has an opening balance of 100 USD
     And I open the Transactions screen
