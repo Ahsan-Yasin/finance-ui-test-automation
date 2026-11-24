@@ -40,7 +40,9 @@ def controller(ledger_file):
 
 @pytest.fixture
 def live_url(ledger_file):
-    with make_server("127.0.0.1", 0, create_app(ledger_file)) as server:
+    # Browsers may open idle connections while navigating. Serve those
+    # concurrently so they cannot block the actual page request.
+    with make_server("127.0.0.1", 0, create_app(ledger_file), threaded=True) as server:
         thread = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
         thread.start()
         try:
@@ -67,6 +69,7 @@ def browser_evidence(page, browser_name, request):
     page.on("pageerror", lambda error: events.append(f"page error: {error}"))
     page.on("requestfailed", lambda request: events.append(f"request failed: {request.failure}"))
     page.set_default_timeout(5_000)
+    page.set_default_navigation_timeout(15_000)
     evidence = BrowserEvidence(page, events, browser_name)
     # BDD steps load this fixture dynamically, outside the static fixture map.
     request.node.stash[EVIDENCE] = evidence

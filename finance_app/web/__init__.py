@@ -2,6 +2,7 @@
 
 from pathlib import Path
 from secrets import token_bytes
+from threading import Lock
 
 from flask import Flask, flash, redirect, render_template, request, url_for
 
@@ -14,6 +15,7 @@ def create_app(data_file: Path) -> Flask:
     app = Flask(__name__)
     app.config["SECRET_KEY"] = token_bytes(32)
     app.add_template_filter(format_money, "money")
+    write_lock = Lock()
 
     @app.get("/")
     def index():
@@ -21,8 +23,10 @@ def create_app(data_file: Path) -> Flask:
 
     @app.route("/accounts", methods=["GET", "POST"])
     def accounts():
-        controller = AppController(data_file)
-        if request.method == "POST":
+        if request.method != "POST":
+            return render_accounts(AppController(data_file))
+        with write_lock:
+            controller = AppController(data_file)
             try:
                 controller.create_account(
                     request.form.get("name", ""),
@@ -35,12 +39,13 @@ def create_app(data_file: Path) -> Flask:
                 return render_accounts(controller, str(exc), 400)
             flash("Account added.")
             return redirect(url_for("accounts"), code=303)
-        return render_accounts(controller)
 
     @app.route("/transactions", methods=["GET", "POST"])
     def transactions():
-        controller = AppController(data_file)
-        if request.method == "POST":
+        if request.method != "POST":
+            return render_transactions(AppController(data_file))
+        with write_lock:
+            controller = AppController(data_file)
             try:
                 controller.add_transaction(
                     request.form.get("account", ""),
@@ -57,7 +62,6 @@ def create_app(data_file: Path) -> Flask:
                 return render_transactions(controller, str(exc), 400)
             flash("Transaction saved.")
             return redirect(url_for("transactions"), code=303)
-        return render_transactions(controller)
 
     def render_accounts(controller, error=None, status=200):
         return render_template(
