@@ -18,6 +18,11 @@ class FinancePage:
     def navigate_to(self, label: str) -> None:
         self.navigation.get_by_role("link", name=label, exact=True).click()
 
+    def submit(self, form: Locator, label: str) -> None:
+        # Activate the native button through the keyboard to keep form
+        # submission independent of headless pointer placement.
+        form.get_by_role("button", name=label, exact=True).press("Enter")
+
 
 class AccountsPage(FinancePage):
     def __init__(self, page: Page, base_url: str):
@@ -29,7 +34,7 @@ class AccountsPage(FinancePage):
         self.form.get_by_label("Account name").fill(name)
         self.form.get_by_label("Opening balance").fill(balance)
         self.form.get_by_label("Currency code").fill(currency)
-        self.form.get_by_role("button", name="Add account").click()
+        self.submit(self.form, "Add account")
 
     def account_row(self, name: str) -> Locator:
         return self.balances.get_by_role("listitem").filter(
@@ -52,11 +57,11 @@ class TransactionsPage(FinancePage):
         self.form.get_by_label("Amount").fill(amount)
         self.form.get_by_label("Category").fill(category)
         self.form.get_by_label("Description").fill(description)
-        self.form.get_by_role("button", name="Save transaction").click()
+        self.submit(self.form, "Save transaction")
 
     def search(self, query: str) -> None:
         self.search_form.get_by_label("Search transactions").fill(query)
-        self.search_form.get_by_role("button", name="Search").click()
+        self.submit(self.search_form, "Search")
 
     def clear_search(self) -> None:
         self.page.get_by_role("link", name="Clear search").click()
