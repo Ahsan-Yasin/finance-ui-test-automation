@@ -1,0 +1,14 @@
+{
+  "sqlite": {
+    "utilities": {
+      "query": "UTILITY",
+      "expected_description": "Utility payment"
+    }
+  },
+  "redis": {
+    "transport": {
+      "query": "bus",
+      "expected_description": "Bus pass"
+    }
+  }
+}
