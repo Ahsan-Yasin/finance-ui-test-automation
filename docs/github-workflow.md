@@ -22,8 +22,8 @@ Tag a tested commit on `main` and push the version tag.
 ```bash
 git switch main
 git pull --ff-only
-git tag -a v1.0.1 -m "Finance UI automation v1.0.1"
-git push origin v1.0.1
+git tag -a v1.0.2 -m "Finance UI automation v1.0.2"
+git push origin v1.0.2
 ```
 
 The tag runs the complete test matrix again. On success, the publish job verifies the tag commit belongs to `main` and publishes a GitHub release with the framework ZIP and the standalone Allure HTML report. Collaborators download both assets from Releases.
