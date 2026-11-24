@@ -40,7 +40,9 @@ def controller(ledger_file):
 
 @pytest.fixture
 def live_url(ledger_file):
-    with make_server("127.0.0.1", 0, create_app(ledger_file)) as server:
+    # Browsers may open idle connections while navigating. Serve those
+    # concurrently so they cannot block the actual page request.
+    with make_server("127.0.0.1", 0, create_app(ledger_file), threaded=True) as server:
         thread = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
         thread.start()
         try:
@@ -57,14 +59,21 @@ class BrowserEvidence:
     engine: str
 
 
+EVIDENCE = pytest.StashKey[BrowserEvidence]()
+
+
 @pytest.fixture
-def browser_evidence(page, browser_name):
+def browser_evidence(page, browser_name, request):
     events = deque(maxlen=50)
     page.on("console", lambda message: events.append(f"console {message.type}: {message.text}"))
     page.on("pageerror", lambda error: events.append(f"page error: {error}"))
     page.on("requestfailed", lambda request: events.append(f"request failed: {request.failure}"))
     page.set_default_timeout(5_000)
-    return BrowserEvidence(page, events, browser_name)
+    page.set_default_navigation_timeout(15_000)
+    evidence = BrowserEvidence(page, events, browser_name)
+    # BDD steps load this fixture dynamically, outside the static fixture map.
+    request.node.stash[EVIDENCE] = evidence
+    return evidence
 
 
 @pytest.fixture
@@ -80,8 +89,8 @@ def transactions_page(browser_evidence, live_url):
 @pytest.hookimpl(wrapper=True)
 def pytest_runtest_makereport(item, call):
     report = yield
-    evidence = item.funcargs.get("browser_evidence")
-    if evidence and (report.failed or report.when == "call"):
+    evidence = item.stash.get(EVIDENCE, None)
+    if evidence and report.when == "call":
         status = f"{report.when}: {report.outcome}\nBrowser: {evidence.engine}"
         log = "\n".join((status, report.caplog, *evidence.events)).strip()
         allure.attach(log, "Execution and browser log", allure.attachment_type.TEXT)

@@ -12,7 +12,7 @@ def main():
     parser.add_argument("--data", type=Path, default=Path("artifacts/demo-finance.json"))
     args = parser.parse_args()
     args.data.parent.mkdir(parents=True, exist_ok=True)
-    create_app(args.data).run(host="127.0.0.1", port=args.port, threaded=False)
+    create_app(args.data).run(host="127.0.0.1", port=args.port)
 
 
 if __name__ == "__main__":

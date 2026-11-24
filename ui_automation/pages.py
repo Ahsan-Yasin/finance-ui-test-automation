@@ -12,7 +12,8 @@ class FinancePage:
         self.navigation = page.get_by_role("navigation", name="Main navigation")
 
     def open(self) -> None:
-        self.page.goto(self.url)
+        # Forms need their styles before browsers calculate click positions.
+        self.page.goto(self.url, wait_until="load")
 
     def navigate_to(self, label: str) -> None:
         self.navigation.get_by_role("link", name=label, exact=True).click()
