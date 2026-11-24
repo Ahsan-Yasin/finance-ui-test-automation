@@ -1,0 +1,25 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.baseline-pytest/
+.playwright-browsers/
+.npm-cache/
+node_modules/
+.coverage
+.env
+.env.*
+artifacts/
+test-results/
+allure-results/
+allure-report/
+*.sqlite3
+Finance_Manager_Explanation.pdf
+Finance_Manager_Pytest_Presentation.pptx
+/SOFTWARE TESTING PROJECT_PHASE_1_SE_7B_AHSAN_HAREEM.zip
+/docs/htmlcov/
+/docs/output_*.txt
+/docs/junit.xml
+/docs/coverage.json
+/docs/results.json
+/docs/mutation/

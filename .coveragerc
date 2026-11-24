@@ -1,0 +1,7 @@
+[run]
+# We test behaviour (the Python logic), not pixels: the Tkinter code is not measured.
+# demo_data.py only builds sample data for `python app.py --demo`; it is not application logic.
+omit =
+    finance_app/gui/*
+    finance_app/demo_data.py
+    finance_app/__main__.py

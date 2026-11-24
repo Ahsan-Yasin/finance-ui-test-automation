@@ -1,0 +1,681 @@
+[
+  {
+    "function": "Account.add_expense",
+    "signature": "add_expense(amount, category, description='', on=None)  [state: balance = 100.00]",
+    "characteristics": {
+      "amount": {
+        "kind": "interface+functionality",
+        "blocks": {
+          "P1": {
+            "label": "positive, at most 2 decimals (10, 40.0)",
+            "valid": true
+          },
+          "P2": {
+            "label": "positive, more than 2 decimals, rounds to >= 0.01 (10.006)",
+            "valid": true
+          },
+          "Z": {
+            "label": "zero after rounding to cents (0, 0.004)",
+            "valid": false
+          },
+          "N": {
+            "label": "negative after rounding to cents (-5, -0.01)",
+            "valid": false
+          },
+          "X": {
+            "label": "not a finite number: nan, inf, bool, str, None",
+            "valid": false
+          }
+        }
+      },
+      "vs_balance": {
+        "kind": "functionality",
+        "blocks": {
+          "L": {
+            "label": "rounded amount < balance",
+            "valid": true
+          },
+          "E": {
+            "label": "rounded amount == balance",
+            "valid": true
+          },
+          "G": {
+            "label": "rounded amount > balance (insufficient funds)",
+            "valid": true
+          },
+          "U": {
+            "label": "not comparable: amount is not a finite number",
+            "valid": true
+          }
+        }
+      },
+      "category": {
+        "kind": "interface",
+        "blocks": {
+          "C1": {
+            "label": "non-empty text already clean ('food')",
+            "valid": true
+          },
+          "C2": {
+            "label": "non-empty text with spaces/capitals ('  Food ')",
+            "valid": true
+          },
+          "C3": {
+            "label": "blank text or not a string ('', None)",
+            "valid": false
+          }
+        }
+      }
+    },
+    "constraints": [
+      "balance is 100.00 and never negative, so a zero or negative amount is always below it",
+      "'not comparable' happens exactly when the amount is not a finite number"
+    ],
+    "infeasible_block_pairs": [
+      {
+        "pair": [
+          "amount=N",
+          "vs_balance=E"
+        ],
+        "because": [
+          "balance is 100.00 and never negative, so a zero or negative amount is always below it"
+        ]
+      },
+      {
+        "pair": [
+          "amount=N",
+          "vs_balance=G"
+        ],
+        "because": [
+          "balance is 100.00 and never negative, so a zero or negative amount is always below it"
+        ]
+      },
+      {
+        "pair": [
+          "amount=N",
+          "vs_balance=U"
+        ],
+        "because": [
+          "'not comparable' happens exactly when the amount is not a finite number"
+        ]
+      },
+      {
+        "pair": [
+          "amount=P1",
+          "vs_balance=U"
+        ],
+        "because": [
+          "'not comparable' happens exactly when the amount is not a finite number"
+        ]
+      },
+      {
+        "pair": [
+          "amount=P2",
+          "vs_balance=U"
+        ],
+        "because": [
+          "'not comparable' happens exactly when the amount is not a finite number"
+        ]
+      },
+      {
+        "pair": [
+          "amount=X",
+          "vs_balance=E"
+        ],
+        "because": [
+          "'not comparable' happens exactly when the amount is not a finite number"
+        ]
+      },
+      {
+        "pair": [
+          "amount=X",
+          "vs_balance=G"
+        ],
+        "because": [
+          "'not comparable' happens exactly when the amount is not a finite number"
+        ]
+      },
+      {
+        "pair": [
+          "amount=X",
+          "vs_balance=L"
+        ],
+        "because": [
+          "'not comparable' happens exactly when the amount is not a finite number"
+        ]
+      },
+      {
+        "pair": [
+          "amount=Z",
+          "vs_balance=E"
+        ],
+        "because": [
+          "balance is 100.00 and never negative, so a zero or negative amount is always below it"
+        ]
+      },
+      {
+        "pair": [
+          "amount=Z",
+          "vs_balance=G"
+        ],
+        "because": [
+          "balance is 100.00 and never negative, so a zero or negative amount is always below it"
+        ]
+      },
+      {
+        "pair": [
+          "amount=Z",
+          "vs_balance=U"
+        ],
+        "because": [
+          "'not comparable' happens exactly when the amount is not a finite number"
+        ]
+      }
+    ],
+    "base_choice": {
+      "amount": "P1",
+      "vs_balance": "L",
+      "category": "C1"
+    },
+    "sizes": {
+      "ACoC_all_combinations": 60,
+      "ACoC_feasible": 27,
+      "ECC_lower_bound_max_blocks": 5,
+      "ECC_generated": 6,
+      "ECC_generated_single_fault": 6,
+      "PWC_lower_bound": 20,
+      "PWC_required_pairs": 36,
+      "PWC_generated_greedy": 17,
+      "BCC_formula_1_plus_sum_Bi_minus_1": 10,
+      "BCC_distinct_after_repair": 9
+    },
+    "bcc_tests": [
+      {
+        "label": "base",
+        "test": {
+          "amount": "P1",
+          "vs_balance": "L",
+          "category": "C1"
+        }
+      },
+      {
+        "label": "amount=P2",
+        "test": {
+          "amount": "P2",
+          "vs_balance": "L",
+          "category": "C1"
+        }
+      },
+      {
+        "label": "amount=Z",
+        "test": {
+          "amount": "Z",
+          "vs_balance": "L",
+          "category": "C1"
+        }
+      },
+      {
+        "label": "amount=N",
+        "test": {
+          "amount": "N",
+          "vs_balance": "L",
+          "category": "C1"
+        }
+      },
+      {
+        "label": "amount=X (repaired: vs_balance=U)",
+        "test": {
+          "amount": "X",
+          "vs_balance": "U",
+          "category": "C1"
+        }
+      },
+      {
+        "label": "vs_balance=E",
+        "test": {
+          "amount": "P1",
+          "vs_balance": "E",
+          "category": "C1"
+        }
+      },
+      {
+        "label": "vs_balance=G",
+        "test": {
+          "amount": "P1",
+          "vs_balance": "G",
+          "category": "C1"
+        }
+      },
+      {
+        "label": "vs_balance=U (repaired: amount=X)",
+        "test": {
+          "amount": "X",
+          "vs_balance": "U",
+          "category": "C1"
+        }
+      },
+      {
+        "label": "category=C2",
+        "test": {
+          "amount": "P1",
+          "vs_balance": "L",
+          "category": "C2"
+        }
+      },
+      {
+        "label": "category=C3",
+        "test": {
+          "amount": "P1",
+          "vs_balance": "L",
+          "category": "C3"
+        }
+      }
+    ],
+    "ecc_tests": [
+      {
+        "amount": "P1",
+        "vs_balance": "L",
+        "category": "C1"
+      },
+      {
+        "amount": "P2",
+        "vs_balance": "E",
+        "category": "C2"
+      },
+      {
+        "amount": "P1",
+        "vs_balance": "G",
+        "category": "C3"
+      },
+      {
+        "amount": "X",
+        "vs_balance": "U",
+        "category": "C1"
+      },
+      {
+        "amount": "Z",
+        "vs_balance": "L",
+        "category": "C1"
+      },
+      {
+        "amount": "N",
+        "vs_balance": "L",
+        "category": "C1"
+      }
+    ],
+    "chosen_tests": [
+      {
+        "id": "TR-I1-BC1 base[P1,L,C1]",
+        "amount": "40.0",
+        "category": "food",
+        "expected": "ok",
+        "balance_after": 60.0
+      },
+      {
+        "id": "TR-I1-BC2 amount=P2,L,C1",
+        "amount": "10.006",
+        "category": "food",
+        "expected": "ok",
+        "balance_after": 89.99
+      },
+      {
+        "id": "TR-I1-BC3 amount=Z,L,C1",
+        "amount": "0",
+        "category": "food",
+        "expected": "InvalidAmountError",
+        "balance_after": 100.0
+      },
+      {
+        "id": "TR-I1-BC4 amount=N,L,C1",
+        "amount": "-5",
+        "category": "food",
+        "expected": "InvalidAmountError",
+        "balance_after": 100.0
+      },
+      {
+        "id": "TR-I1-BC5 amount=X,U,C1 (repaired)",
+        "amount": "True",
+        "category": "food",
+        "expected": "InvalidAmountError",
+        "balance_after": 100.0
+      },
+      {
+        "id": "TR-I1-BC6 P1,E,C1",
+        "amount": "100",
+        "category": "food",
+        "expected": "ok",
+        "balance_after": 0.0
+      },
+      {
+        "id": "TR-I1-BC7 P1,G,C1",
+        "amount": "100.01",
+        "category": "food",
+        "expected": "InsufficientFundsError",
+        "balance_after": 100.0
+      },
+      {
+        "id": "TR-I1-BC8 P1,L,C2",
+        "amount": "40.0",
+        "category": "  Food ",
+        "expected": "ok",
+        "balance_after": 60.0
+      },
+      {
+        "id": "TR-I1-BC9 P1,L,C3",
+        "amount": "40.0",
+        "category": "",
+        "expected": "ValueError",
+        "balance_after": 100.0
+      },
+      {
+        "id": "TR-I1-BV1 0.004 rounds to zero",
+        "amount": "0.004",
+        "category": "food",
+        "expected": "InvalidAmountError",
+        "balance_after": 100.0
+      },
+      {
+        "id": "TR-I1-BV2 0.005 rounds up to 0.01",
+        "amount": "0.005",
+        "category": "food",
+        "expected": "ok",
+        "balance_after": 99.99
+      },
+      {
+        "id": "TR-I1-BV3 0.01 smallest amount",
+        "amount": "0.01",
+        "category": "food",
+        "expected": "ok",
+        "balance_after": 99.99
+      },
+      {
+        "id": "TR-I1-BV4 balance minus one cent",
+        "amount": "99.99",
+        "category": "food",
+        "expected": "ok",
+        "balance_after": 0.01
+      }
+    ],
+    "boundary_values": [
+      "0.004 (rounds to 0)",
+      "0.005 (rounds to 0.01)",
+      "0.01",
+      "balance-0.01",
+      "balance",
+      "balance+0.01"
+    ]
+  },
+  {
+    "function": "FinanceManager.add_recurring",
+    "signature": "add_recurring(name, account_name, kind, amount, category, day, start=None)",
+    "characteristics": {
+      "account": {
+        "kind": "functionality",
+        "blocks": {
+          "A1": {
+            "label": "account exists",
+            "valid": true
+          },
+          "A2": {
+            "label": "account does not exist",
+            "valid": false
+          }
+        }
+      },
+      "kind": {
+        "kind": "interface",
+        "blocks": {
+          "K1": {
+            "label": "'income'",
+            "valid": true
+          },
+          "K2": {
+            "label": "'expense'",
+            "valid": true
+          },
+          "K3": {
+            "label": "anything else",
+            "valid": false
+          }
+        }
+      },
+      "amount": {
+        "kind": "interface",
+        "blocks": {
+          "M1": {
+            "label": "positive number",
+            "valid": true
+          },
+          "M2": {
+            "label": "zero, negative or not a number",
+            "valid": false
+          }
+        }
+      },
+      "day": {
+        "kind": "functionality",
+        "blocks": {
+          "D1": {
+            "label": "integer 1..28",
+            "valid": true
+          },
+          "D2": {
+            "label": "integer below 1",
+            "valid": false
+          },
+          "D3": {
+            "label": "integer above 28",
+            "valid": false
+          },
+          "D4": {
+            "label": "not an integer (bool, float, str)",
+            "valid": false
+          }
+        }
+      }
+    },
+    "constraints": [],
+    "infeasible_block_pairs": [],
+    "base_choice": {
+      "account": "A1",
+      "kind": "K2",
+      "amount": "M1",
+      "day": "D1"
+    },
+    "sizes": {
+      "ACoC_all_combinations": 48,
+      "ACoC_feasible": 48,
+      "ECC_lower_bound_max_blocks": 4,
+      "ECC_generated": 4,
+      "ECC_generated_single_fault": 7,
+      "PWC_lower_bound": 12,
+      "PWC_required_pairs": 44,
+      "PWC_generated_greedy": 12,
+      "BCC_formula_1_plus_sum_Bi_minus_1": 8,
+      "BCC_distinct_after_repair": 8
+    },
+    "bcc_tests": [
+      {
+        "label": "base",
+        "test": {
+          "account": "A1",
+          "kind": "K2",
+          "amount": "M1",
+          "day": "D1"
+        }
+      },
+      {
+        "label": "account=A2",
+        "test": {
+          "account": "A2",
+          "kind": "K2",
+          "amount": "M1",
+          "day": "D1"
+        }
+      },
+      {
+        "label": "kind=K1",
+        "test": {
+          "account": "A1",
+          "kind": "K1",
+          "amount": "M1",
+          "day": "D1"
+        }
+      },
+      {
+        "label": "kind=K3",
+        "test": {
+          "account": "A1",
+          "kind": "K3",
+          "amount": "M1",
+          "day": "D1"
+        }
+      },
+      {
+        "label": "amount=M2",
+        "test": {
+          "account": "A1",
+          "kind": "K2",
+          "amount": "M2",
+          "day": "D1"
+        }
+      },
+      {
+        "label": "day=D2",
+        "test": {
+          "account": "A1",
+          "kind": "K2",
+          "amount": "M1",
+          "day": "D2"
+        }
+      },
+      {
+        "label": "day=D3",
+        "test": {
+          "account": "A1",
+          "kind": "K2",
+          "amount": "M1",
+          "day": "D3"
+        }
+      },
+      {
+        "label": "day=D4",
+        "test": {
+          "account": "A1",
+          "kind": "K2",
+          "amount": "M1",
+          "day": "D4"
+        }
+      }
+    ],
+    "ecc_tests": [
+      {
+        "account": "A1",
+        "kind": "K1",
+        "amount": "M1",
+        "day": "D1"
+      },
+      {
+        "account": "A1",
+        "kind": "K2",
+        "amount": "M1",
+        "day": "D2"
+      },
+      {
+        "account": "A1",
+        "kind": "K1",
+        "amount": "M1",
+        "day": "D3"
+      },
+      {
+        "account": "A1",
+        "kind": "K1",
+        "amount": "M1",
+        "day": "D4"
+      },
+      {
+        "account": "A1",
+        "kind": "K1",
+        "amount": "M2",
+        "day": "D1"
+      },
+      {
+        "account": "A1",
+        "kind": "K3",
+        "amount": "M1",
+        "day": "D1"
+      },
+      {
+        "account": "A2",
+        "kind": "K1",
+        "amount": "M1",
+        "day": "D1"
+      }
+    ],
+    "chosen_tests": [
+      {
+        "id": "TR-I2-EC1 A1,K1,M1,D1 (day 1)",
+        "account": "Main",
+        "kind": "income",
+        "amount": 50,
+        "day": "1",
+        "expected": "ok"
+      },
+      {
+        "id": "TR-I2-EC2 A1,K2,M1,D2 (day 0)",
+        "account": "Main",
+        "kind": "expense",
+        "amount": 50,
+        "day": "0",
+        "expected": "ValueError"
+      },
+      {
+        "id": "TR-I2-EC3 A1,K1,M1,D3 (day 29)",
+        "account": "Main",
+        "kind": "income",
+        "amount": 50,
+        "day": "29",
+        "expected": "ValueError"
+      },
+      {
+        "id": "TR-I2-EC4 A1,K1,M1,D4 (day True)",
+        "account": "Main",
+        "kind": "income",
+        "amount": 50,
+        "day": "True",
+        "expected": "ValueError"
+      },
+      {
+        "id": "TR-I2-EC5 A1,K1,M2,D1 (amount 0)",
+        "account": "Main",
+        "kind": "income",
+        "amount": 0,
+        "day": "28",
+        "expected": "InvalidAmountError"
+      },
+      {
+        "id": "TR-I2-EC6 A1,K3,M1,D1 (kind)",
+        "account": "Main",
+        "kind": "transfer",
+        "amount": 50,
+        "day": "28",
+        "expected": "ValueError"
+      },
+      {
+        "id": "TR-I2-EC7 A2,K1,M1,D1 (account)",
+        "account": "Nope",
+        "kind": "income",
+        "amount": 50,
+        "day": "1",
+        "expected": "AccountNotFoundError"
+      }
+    ],
+    "boundary_values": [
+      "day 0",
+      "day 1",
+      "day 28",
+      "day 29",
+      "day True"
+    ]
+  }
+]

@@ -1,0 +1,233 @@
+{
+  "targets": [
+    {
+      "variable": "Account._balance",
+      "defs": {
+        "D1": "account.py __init__ self._balance = opening_balance",
+        "D2": "_apply store",
+        "D3": "delete_transaction store"
+      },
+      "uses": {
+        "U1": "_apply read (c-use)",
+        "U2": "add_expense if amount > balance (p-use, edges T/F)",
+        "U3": "add_expense error message (c-use)",
+        "U4": "balance property (c-use)",
+        "U5": "delete_transaction (c-use)"
+      },
+      "du_pairs_feasible": [
+        "D1->U1",
+        "D1->U2F",
+        "D1->U2T",
+        "D1->U3",
+        "D1->U4",
+        "D2->U1",
+        "D2->U2F",
+        "D2->U2T",
+        "D2->U3",
+        "D2->U4",
+        "D2->U5",
+        "D3->U1",
+        "D3->U2F",
+        "D3->U2T",
+        "D3->U3",
+        "D3->U4",
+        "D3->U5"
+      ],
+      "du_pair_count": 17,
+      "infeasible": {
+        "D1->U5": "delete needs a transaction; adding one runs _apply (D2)"
+      },
+      "all_defs": "D1,D2,D3 each reach a use",
+      "all_uses": "17 pairs",
+      "tests": {
+        "seq_a": [
+          "D1->U1",
+          "D1->U2F",
+          "D1->U2T",
+          "D1->U3",
+          "D1->U4",
+          "D2->U1",
+          "D2->U2F",
+          "D2->U2T",
+          "D2->U3",
+          "D2->U4",
+          "D2->U5",
+          "D3->U4"
+        ],
+        "seq_b": [
+          "D1->U1",
+          "D2->U5",
+          "D3->U1",
+          "D3->U2F",
+          "D3->U2T",
+          "D3->U3",
+          "D3->U5"
+        ]
+      },
+      "verification": "BalanceProbe descriptor logs each store/read with its source site; reaching def = last def before the use"
+    },
+    {
+      "variables": "year, month, due in FinanceManager.apply_recurring",
+      "cfg_nodes": {
+        "n6": "year, month = _next_month(rule.last_applied",
+        "n7": "year, month = rule.start.year",
+        "n8": "while (year, month)",
+        "n9": "due = date(year, month",
+        "n10": "if due > today",
+        "n12": "if due >= rule.start",
+        "n15": "transaction = post(",
+        "n18": "rule.last_applied = due",
+        "n20": "year, month = _next_month(year, month)"
+      },
+      "edges": {
+        "n6": [
+          "n8"
+        ],
+        "n7": [
+          "n8"
+        ],
+        "n8": [
+          "n9",
+          "X"
+        ],
+        "n9": [
+          "n10"
+        ],
+        "n10": [
+          "X",
+          "n12"
+        ],
+        "n12": [
+          "n15",
+          "n20"
+        ],
+        "n15": [
+          "n18",
+          "X"
+        ],
+        "n18": [
+          "n20"
+        ],
+        "n20": [
+          "n8"
+        ],
+        "X": []
+      },
+      "defs": {
+        "n6": "ym",
+        "n7": "ym",
+        "n20": "ym",
+        "n9": "d"
+      },
+      "uses": {
+        "n8": "ym",
+        "n9": "ym",
+        "n20": "ym",
+        "n10": "d",
+        "n12": "d",
+        "n15": "d",
+        "n18": "d"
+      },
+      "du_pairs": [
+        [
+          "d",
+          "n9",
+          "n10>X"
+        ],
+        [
+          "d",
+          "n9",
+          "n10>n12"
+        ],
+        [
+          "d",
+          "n9",
+          "n12>n15"
+        ],
+        [
+          "d",
+          "n9",
+          "n12>n20"
+        ],
+        [
+          "d",
+          "n9",
+          "n15"
+        ],
+        [
+          "d",
+          "n9",
+          "n18"
+        ],
+        [
+          "ym",
+          "n20",
+          "n20"
+        ],
+        [
+          "ym",
+          "n20",
+          "n8>X"
+        ],
+        [
+          "ym",
+          "n20",
+          "n8>n9"
+        ],
+        [
+          "ym",
+          "n20",
+          "n9"
+        ],
+        [
+          "ym",
+          "n6",
+          "n20"
+        ],
+        [
+          "ym",
+          "n6",
+          "n8>X"
+        ],
+        [
+          "ym",
+          "n6",
+          "n8>n9"
+        ],
+        [
+          "ym",
+          "n6",
+          "n9"
+        ],
+        [
+          "ym",
+          "n7",
+          "n20"
+        ],
+        [
+          "ym",
+          "n7",
+          "n8>X"
+        ],
+        [
+          "ym",
+          "n7",
+          "n8>n9"
+        ],
+        [
+          "ym",
+          "n7",
+          "n9"
+        ]
+      ],
+      "du_pair_count": 18,
+      "all_defs": "n6,n7,n9,n20",
+      "all_uses": "all pairs covered by one apply_recurring call over six rules",
+      "tests": "test_apply_recurring_year_month_due_all_uses",
+      "verification": "sys.settrace line events; value of year/month/due at each use equals the value after its def"
+    },
+    {
+      "coupling": "Manager.transfer amount (validate_amount last-def 10.01) -> Account.add_expense amount; Account._apply D2 -> total_balance via balance U4"
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+ "call_graph_edges": [
+  [
+   "AppController",
+   "FinanceManager"
+  ],
+  [
+   "AppController",
+   "Account"
+  ],
+  [
+   "AppController",
+   "storage.load_manager/save_manager"
+  ],
+  [
+   "AppController",
+   "exporter.export/import"
+  ],
+  [
+   "FinanceManager",
+   "Account"
+  ],
+  [
+   "FinanceManager",
+   "models.RecurringRule/validate_amount"
+  ],
+  [
+   "Account",
+   "models.Transaction"
+  ],
+  [
+   "exporter.import",
+   "FinanceManager.get_account"
+  ],
+  [
+   "exporter.import",
+   "Account.add_income/add_expense"
+  ],
+  [
+   "storage",
+   "Account.from_dict/FinanceManager"
+  ]
+ ],
+ "coupling": [
+  {
+   "caller_to_callee": "controller.add_transaction -> Account.add_income/add_expense",
+   "variable": "category, amount, description, on",
+   "last_def": "controller.add_transaction params",
+   "first_use": "Transaction.__post_init__ normalises/rounds",
+   "tests": "test_i1"
+  },
+  {
+   "caller_to_callee": "controller.* -> storage.save_manager",
+   "variable": "self.manager",
+   "last_def": "last mutating call",
+   "first_use": "save_manager reads manager",
+   "tests": "test_i2"
+  },
+  {
+   "caller_to_callee": "controller.transfer -> manager.transfer -> add_expense/add_income",
+   "variable": "source,target,on",
+   "last_def": "controller.transfer params",
+   "first_use": "manager.py:59-60",
+   "tests": "test_i3"
+  },
+  {
+   "caller_to_callee": "manager.apply_recurring -> controller.apply_recurring",
+   "variable": "result dict (applied)",
+   "last_def": "manager.py:233 return",
+   "first_use": "controller.py:89 if result['applied']",
+   "tests": "test_i4,test_i5"
+  },
+  {
+   "caller_to_callee": "exporter._parse_row -> Account.add_income/add_expense",
+   "variable": "category,description,date,amount",
+   "last_def": "exporter.py:95-102",
+   "first_use": "exporter.py:70 post(...)",
+   "tests": "test_i6"
+  },
+  {
+   "caller_to_callee": "controller.delete_transaction -> manager -> Account.delete_transaction",
+   "variable": "account,tx_id / removed",
+   "last_def": "controller.py:61",
+   "first_use": "account.py:66,77 / controller.py:63",
+   "tests": "test_i7"
+  },
+  {
+   "caller_to_callee": "controller.export_csv -> manager.all_transactions",
+   "variable": "**filters",
+   "last_def": "controller.py:94",
+   "first_use": "manager.py:135",
+   "tests": "test_i8"
+  }
+ ]
+}

@@ -1,0 +1,1224 @@
+{
+  "predicates": [
+    {
+      "id": "L1",
+      "function": "finance_app.models.validate_amount",
+      "source": "finance_app/models.py:59",
+      "predicate_text": "rounded < 0 or (rounded == 0 and not allow_zero)",
+      "expr": "a or (b and not c)",
+      "clauses": {
+        "a": "rounded < 0",
+        "b": "rounded == 0",
+        "c": "allow_zero"
+      },
+      "determination": {
+        "a": {
+          "formula": "not b or c",
+          "pretty": "¬b ∨ c",
+          "matches_xor_definition": true,
+          "minor_rows_where_clause_determines_p": [
+            "-TT",
+            "-FT",
+            "-FF"
+          ]
+        },
+        "b": {
+          "formula": "not a and not c",
+          "pretty": "¬a ∧ ¬c",
+          "matches_xor_definition": true,
+          "minor_rows_where_clause_determines_p": [
+            "F-F"
+          ]
+        },
+        "c": {
+          "formula": "not a and b",
+          "pretty": "¬a ∧ b",
+          "matches_xor_definition": true,
+          "minor_rows_where_clause_determines_p": [
+            "FT-"
+          ]
+        }
+      },
+      "truth_table": [
+        {
+          "values": "TTT",
+          "p": true,
+          "feasible": false,
+          "infeasible_reason": "rounded cannot be both < 0 and == 0",
+          "evaluated_clauses": null,
+          "determines": [
+            "a"
+          ]
+        },
+        {
+          "values": "TTF",
+          "p": true,
+          "feasible": false,
+          "infeasible_reason": "rounded cannot be both < 0 and == 0",
+          "evaluated_clauses": null,
+          "determines": []
+        },
+        {
+          "values": "TFT",
+          "p": true,
+          "feasible": true,
+          "infeasible_reason": null,
+          "evaluated_clauses": [
+            "a"
+          ],
+          "determines": [
+            "a"
+          ]
+        },
+        {
+          "values": "TFF",
+          "p": true,
+          "feasible": true,
+          "infeasible_reason": null,
+          "evaluated_clauses": [
+            "a"
+          ],
+          "determines": [
+            "a"
+          ]
+        },
+        {
+          "values": "FTT",
+          "p": false,
+          "feasible": true,
+          "infeasible_reason": null,
+          "evaluated_clauses": [
+            "a",
+            "b",
+            "c"
+          ],
+          "determines": [
+            "a",
+            "c"
+          ]
+        },
+        {
+          "values": "FTF",
+          "p": true,
+          "feasible": true,
+          "infeasible_reason": null,
+          "evaluated_clauses": [
+            "a",
+            "b",
+            "c"
+          ],
+          "determines": [
+            "b",
+            "c"
+          ]
+        },
+        {
+          "values": "FFT",
+          "p": false,
+          "feasible": true,
+          "infeasible_reason": null,
+          "evaluated_clauses": [
+            "a",
+            "b"
+          ],
+          "determines": [
+            "a"
+          ]
+        },
+        {
+          "values": "FFF",
+          "p": false,
+          "feasible": true,
+          "infeasible_reason": null,
+          "evaluated_clauses": [
+            "a",
+            "b"
+          ],
+          "determines": [
+            "a",
+            "b"
+          ]
+        }
+      ],
+      "cacc_set": [
+        {
+          "values": "TFF",
+          "pytest_id": "TR-L1-a_major-TFF",
+          "majors": "a",
+          "inputs": {
+            "amount": "-5.0",
+            "allow_zero": "False"
+          },
+          "expect": "raises InvalidAmountError matching 'greater than zero'"
+        },
+        {
+          "values": "FTT",
+          "pytest_id": "TR-L1-c_major-FTT",
+          "majors": "c",
+          "inputs": {
+            "amount": "0.004",
+            "allow_zero": "True"
+          },
+          "expect": "returns 0.0"
+        },
+        {
+          "values": "FTF",
+          "pytest_id": "TR-L1-bc_major-FTF",
+          "majors": "bc",
+          "inputs": {
+            "amount": "0.004",
+            "allow_zero": "False"
+          },
+          "expect": "raises InvalidAmountError matching 'greater than zero'"
+        },
+        {
+          "values": "FFF",
+          "pytest_id": "TR-L1-ab_major-FFF",
+          "majors": "ab",
+          "inputs": {
+            "amount": "5.0",
+            "allow_zero": "False"
+          },
+          "expect": "returns 5.0"
+        }
+      ],
+      "racc_set": [
+        {
+          "values": "TFF",
+          "pytest_id": "TR-L1-a_major-TFF",
+          "majors": "a",
+          "inputs": {
+            "amount": "-5.0",
+            "allow_zero": "False"
+          },
+          "expect": "raises InvalidAmountError matching 'greater than zero'"
+        },
+        {
+          "values": "FTT",
+          "pytest_id": "TR-L1-c_major-FTT",
+          "majors": "c",
+          "inputs": {
+            "amount": "0.004",
+            "allow_zero": "True"
+          },
+          "expect": "returns 0.0"
+        },
+        {
+          "values": "FTF",
+          "pytest_id": "TR-L1-bc_major-FTF",
+          "majors": "bc",
+          "inputs": {
+            "amount": "0.004",
+            "allow_zero": "False"
+          },
+          "expect": "raises InvalidAmountError matching 'greater than zero'"
+        },
+        {
+          "values": "FFF",
+          "pytest_id": "TR-L1-ab_major-FFF",
+          "majors": "ab",
+          "inputs": {
+            "amount": "5.0",
+            "allow_zero": "False"
+          },
+          "expect": "returns 5.0"
+        }
+      ],
+      "implemented_rows": [
+        {
+          "values": "TFF",
+          "pytest_id": "TR-L1-a_major-TFF",
+          "majors": "a",
+          "inputs": {
+            "amount": "-5.0",
+            "allow_zero": "False"
+          },
+          "expect": "raises InvalidAmountError matching 'greater than zero'"
+        },
+        {
+          "values": "FFF",
+          "pytest_id": "TR-L1-ab_major-FFF",
+          "majors": "ab",
+          "inputs": {
+            "amount": "5.0",
+            "allow_zero": "False"
+          },
+          "expect": "returns 5.0"
+        },
+        {
+          "values": "FTF",
+          "pytest_id": "TR-L1-bc_major-FTF",
+          "majors": "bc",
+          "inputs": {
+            "amount": "0.004",
+            "allow_zero": "False"
+          },
+          "expect": "raises InvalidAmountError matching 'greater than zero'"
+        },
+        {
+          "values": "FTT",
+          "pytest_id": "TR-L1-c_major-FTT",
+          "majors": "c",
+          "inputs": {
+            "amount": "0.004",
+            "allow_zero": "True"
+          },
+          "expect": "returns 0.0"
+        }
+      ],
+      "criteria_satisfied_by_implemented_rows": {
+        "PC": true,
+        "CC": true,
+        "CoC": false,
+        "GACC": true,
+        "CACC": true,
+        "RACC": true
+      },
+      "criteria_missing_for_implemented_rows": {
+        "CoC": [
+          "TFT",
+          "FFT"
+        ]
+      },
+      "cacc_set_check": {
+        "PC": true,
+        "CC": true,
+        "CoC": false,
+        "GACC": true,
+        "CACC": true,
+        "RACC": true
+      },
+      "racc_set_check": {
+        "PC": true,
+        "CC": true,
+        "CoC": false,
+        "GACC": true,
+        "CACC": true,
+        "RACC": true
+      },
+      "infeasible_rows": [
+        {
+          "values": "TTT",
+          "reason": "rounded cannot be both < 0 and == 0"
+        },
+        {
+          "values": "TTF",
+          "reason": "rounded cannot be both < 0 and == 0"
+        }
+      ],
+      "counts": {
+        "truth_table": 8,
+        "feasible_rows": 6,
+        "infeasible_rows": 2,
+        "requirements": {
+          "PC": 2,
+          "CC": 6,
+          "CoC": 6,
+          "ACC_per_variant": 6
+        },
+        "smallest_test_set": {
+          "PC": 2,
+          "CC": 2,
+          "CoC": 6,
+          "GACC": 4,
+          "CACC": 4,
+          "RACC": 4
+        },
+        "number_of_smallest_sets": {
+          "PC": 9,
+          "CC": 2,
+          "CoC": 1,
+          "GACC": 2,
+          "CACC": 2,
+          "RACC": 1
+        },
+        "all_smallest_sets": {
+          "GACC": [
+            [
+              "TFT",
+              "FTT",
+              "FTF",
+              "FFF"
+            ],
+            [
+              "TFF",
+              "FTT",
+              "FTF",
+              "FFF"
+            ]
+          ],
+          "CACC": [
+            [
+              "TFT",
+              "FTT",
+              "FTF",
+              "FFF"
+            ],
+            [
+              "TFF",
+              "FTT",
+              "FTF",
+              "FFF"
+            ]
+          ],
+          "RACC": [
+            [
+              "TFF",
+              "FTT",
+              "FTF",
+              "FFF"
+            ]
+          ]
+        },
+        "chosen_cacc_set": 4,
+        "chosen_racc_set": 4,
+        "implemented_rows": 4
+      },
+      "subsumption_note": "",
+      "branch_coverage_from_these_tests_alone": {
+        "function": "validate_amount",
+        "covered_branches": 4,
+        "num_branches": 6,
+        "percent": 66.7,
+        "note": "whole function; the missing branches are other guards outside the chosen predicate (e.g. type or name checks); both outcomes of the chosen predicate's own decision are taken"
+      }
+    },
+    {
+      "id": "L2",
+      "function": "finance_app.account.Account.__init__",
+      "source": "finance_app/account.py:21",
+      "predicate_text": "not (len(code) == 3 and code.isalpha() and code.isascii())",
+      "expr": "not (a and b and c)",
+      "clauses": {
+        "a": "len(code) == 3",
+        "b": "code.isalpha()",
+        "c": "code.isascii()"
+      },
+      "determination": {
+        "a": {
+          "formula": "b and c",
+          "pretty": "b ∧ c",
+          "matches_xor_definition": true,
+          "minor_rows_where_clause_determines_p": [
+            "-TT"
+          ]
+        },
+        "b": {
+          "formula": "a and c",
+          "pretty": "a ∧ c",
+          "matches_xor_definition": true,
+          "minor_rows_where_clause_determines_p": [
+            "T-T"
+          ]
+        },
+        "c": {
+          "formula": "a and b",
+          "pretty": "a ∧ b",
+          "matches_xor_definition": true,
+          "minor_rows_where_clause_determines_p": [
+            "TT-"
+          ]
+        }
+      },
+      "truth_table": [
+        {
+          "values": "TTT",
+          "p": false,
+          "feasible": true,
+          "infeasible_reason": null,
+          "evaluated_clauses": [
+            "a",
+            "b",
+            "c"
+          ],
+          "determines": [
+            "a",
+            "b",
+            "c"
+          ]
+        },
+        {
+          "values": "TTF",
+          "p": true,
+          "feasible": true,
+          "infeasible_reason": null,
+          "evaluated_clauses": [
+            "a",
+            "b",
+            "c"
+          ],
+          "determines": [
+            "c"
+          ]
+        },
+        {
+          "values": "TFT",
+          "p": true,
+          "feasible": true,
+          "infeasible_reason": null,
+          "evaluated_clauses": [
+            "a",
+            "b"
+          ],
+          "determines": [
+            "b"
+          ]
+        },
+        {
+          "values": "TFF",
+          "p": true,
+          "feasible": true,
+          "infeasible_reason": null,
+          "evaluated_clauses": [
+            "a",
+            "b"
+          ],
+          "determines": []
+        },
+        {
+          "values": "FTT",
+          "p": true,
+          "feasible": true,
+          "infeasible_reason": null,
+          "evaluated_clauses": [
+            "a"
+          ],
+          "determines": [
+            "a"
+          ]
+        },
+        {
+          "values": "FTF",
+          "p": true,
+          "feasible": true,
+          "infeasible_reason": null,
+          "evaluated_clauses": [
+            "a"
+          ],
+          "determines": []
+        },
+        {
+          "values": "FFT",
+          "p": true,
+          "feasible": true,
+          "infeasible_reason": null,
+          "evaluated_clauses": [
+            "a"
+          ],
+          "determines": []
+        },
+        {
+          "values": "FFF",
+          "p": true,
+          "feasible": true,
+          "infeasible_reason": null,
+          "evaluated_clauses": [
+            "a"
+          ],
+          "determines": []
+        }
+      ],
+      "cacc_set": [
+        {
+          "values": "TTT",
+          "pytest_id": "TR-L2-abc_major-TTT",
+          "majors": "abc",
+          "inputs": {
+            "currency": "'USD'"
+          },
+          "expect": "returns 'USD'"
+        },
+        {
+          "values": "FTT",
+          "pytest_id": "TR-L2-a_major-FTT",
+          "majors": "a",
+          "inputs": {
+            "currency": "'US'"
+          },
+          "expect": "raises ValueError matching '3-letter'"
+        },
+        {
+          "values": "TFT",
+          "pytest_id": "TR-L2-b_major-TFT",
+          "majors": "b",
+          "inputs": {
+            "currency": "'US1'"
+          },
+          "expect": "raises ValueError matching '3-letter'"
+        },
+        {
+          "values": "TTF",
+          "pytest_id": "TR-L2-c_major-TTF",
+          "majors": "c",
+          "inputs": {
+            "currency": "'ÜÖÄ'"
+          },
+          "expect": "raises ValueError matching '3-letter'"
+        }
+      ],
+      "racc_set": [
+        {
+          "values": "TTT",
+          "pytest_id": "TR-L2-abc_major-TTT",
+          "majors": "abc",
+          "inputs": {
+            "currency": "'USD'"
+          },
+          "expect": "returns 'USD'"
+        },
+        {
+          "values": "FTT",
+          "pytest_id": "TR-L2-a_major-FTT",
+          "majors": "a",
+          "inputs": {
+            "currency": "'US'"
+          },
+          "expect": "raises ValueError matching '3-letter'"
+        },
+        {
+          "values": "TFT",
+          "pytest_id": "TR-L2-b_major-TFT",
+          "majors": "b",
+          "inputs": {
+            "currency": "'US1'"
+          },
+          "expect": "raises ValueError matching '3-letter'"
+        },
+        {
+          "values": "TTF",
+          "pytest_id": "TR-L2-c_major-TTF",
+          "majors": "c",
+          "inputs": {
+            "currency": "'ÜÖÄ'"
+          },
+          "expect": "raises ValueError matching '3-letter'"
+        }
+      ],
+      "implemented_rows": [
+        {
+          "values": "TTT",
+          "pytest_id": "TR-L2-abc_major-TTT",
+          "majors": "abc",
+          "inputs": {
+            "currency": "'USD'"
+          },
+          "expect": "returns 'USD'"
+        },
+        {
+          "values": "FTT",
+          "pytest_id": "TR-L2-a_major-FTT",
+          "majors": "a",
+          "inputs": {
+            "currency": "'US'"
+          },
+          "expect": "raises ValueError matching '3-letter'"
+        },
+        {
+          "values": "TFT",
+          "pytest_id": "TR-L2-b_major-TFT",
+          "majors": "b",
+          "inputs": {
+            "currency": "'US1'"
+          },
+          "expect": "raises ValueError matching '3-letter'"
+        },
+        {
+          "values": "TTF",
+          "pytest_id": "TR-L2-c_major-TTF",
+          "majors": "c",
+          "inputs": {
+            "currency": "'ÜÖÄ'"
+          },
+          "expect": "raises ValueError matching '3-letter'"
+        }
+      ],
+      "criteria_satisfied_by_implemented_rows": {
+        "PC": true,
+        "CC": true,
+        "CoC": false,
+        "GACC": true,
+        "CACC": true,
+        "RACC": true
+      },
+      "criteria_missing_for_implemented_rows": {
+        "CoC": [
+          "TFF",
+          "FTF",
+          "FFT",
+          "FFF"
+        ]
+      },
+      "cacc_set_check": {
+        "PC": true,
+        "CC": true,
+        "CoC": false,
+        "GACC": true,
+        "CACC": true,
+        "RACC": true
+      },
+      "racc_set_check": {
+        "PC": true,
+        "CC": true,
+        "CoC": false,
+        "GACC": true,
+        "CACC": true,
+        "RACC": true
+      },
+      "infeasible_rows": [],
+      "counts": {
+        "truth_table": 8,
+        "feasible_rows": 8,
+        "infeasible_rows": 0,
+        "requirements": {
+          "PC": 2,
+          "CC": 6,
+          "CoC": 8,
+          "ACC_per_variant": 6
+        },
+        "smallest_test_set": {
+          "PC": 2,
+          "CC": 2,
+          "CoC": 8,
+          "GACC": 4,
+          "CACC": 4,
+          "RACC": 4
+        },
+        "number_of_smallest_sets": {
+          "PC": 7,
+          "CC": 4,
+          "CoC": 1,
+          "GACC": 1,
+          "CACC": 1,
+          "RACC": 1
+        },
+        "all_smallest_sets": {
+          "GACC": [
+            [
+              "TTT",
+              "TTF",
+              "TFT",
+              "FTT"
+            ]
+          ],
+          "CACC": [
+            [
+              "TTT",
+              "TTF",
+              "TFT",
+              "FTT"
+            ]
+          ],
+          "RACC": [
+            [
+              "TTT",
+              "TTF",
+              "TFT",
+              "FTT"
+            ]
+          ]
+        },
+        "chosen_cacc_set": 4,
+        "chosen_racc_set": 4,
+        "implemented_rows": 4
+      },
+      "subsumption_note": "",
+      "branch_coverage_from_these_tests_alone": {
+        "function": "Account.__init__",
+        "covered_branches": 3,
+        "num_branches": 4,
+        "percent": 75.0,
+        "note": "whole function; the missing branches are other guards outside the chosen predicate (e.g. type or name checks); both outcomes of the chosen predicate's own decision are taken"
+      }
+    },
+    {
+      "id": "L3",
+      "function": "finance_app.models.RecurringRule.__post_init__",
+      "source": "finance_app/models.py:138",
+      "predicate_text": "isinstance(self.day, bool) or not isinstance(self.day, int) or not 1 <= self.day <= 28",
+      "expr": "a or not b or not (c and d)",
+      "clauses": {
+        "a": "isinstance(day, bool)",
+        "b": "isinstance(day, int)",
+        "c": "1 <= day",
+        "d": "day <= 28"
+      },
+      "determination": {
+        "a": {
+          "formula": "b and c and d",
+          "pretty": "b ∧ c ∧ d",
+          "matches_xor_definition": true,
+          "minor_rows_where_clause_determines_p": [
+            "-TTT"
+          ]
+        },
+        "b": {
+          "formula": "not a and c and d",
+          "pretty": "¬a ∧ c ∧ d",
+          "matches_xor_definition": true,
+          "minor_rows_where_clause_determines_p": [
+            "F-TT"
+          ]
+        },
+        "c": {
+          "formula": "not a and b and d",
+          "pretty": "¬a ∧ b ∧ d",
+          "matches_xor_definition": true,
+          "minor_rows_where_clause_determines_p": [
+            "FT-T"
+          ]
+        },
+        "d": {
+          "formula": "not a and b and c",
+          "pretty": "¬a ∧ b ∧ c",
+          "matches_xor_definition": true,
+          "minor_rows_where_clause_determines_p": [
+            "FTT-"
+          ]
+        }
+      },
+      "truth_table": [
+        {
+          "values": "TTTT",
+          "p": true,
+          "feasible": true,
+          "infeasible_reason": null,
+          "evaluated_clauses": [
+            "a"
+          ],
+          "determines": [
+            "a"
+          ]
+        },
+        {
+          "values": "TTTF",
+          "p": true,
+          "feasible": false,
+          "infeasible_reason": "a bool is 0 or 1, never > 28",
+          "evaluated_clauses": null,
+          "determines": []
+        },
+        {
+          "values": "TTFT",
+          "p": true,
+          "feasible": true,
+          "infeasible_reason": null,
+          "evaluated_clauses": [
+            "a"
+          ],
+          "determines": []
+        },
+        {
+          "values": "TTFF",
+          "p": true,
+          "feasible": false,
+          "infeasible_reason": "no number is both < 1 and > 28",
+          "evaluated_clauses": null,
+          "determines": []
+        },
+        {
+          "values": "TFTT",
+          "p": true,
+          "feasible": false,
+          "infeasible_reason": "bool is a subclass of int",
+          "evaluated_clauses": null,
+          "determines": []
+        },
+        {
+          "values": "TFTF",
+          "p": true,
+          "feasible": false,
+          "infeasible_reason": "bool is a subclass of int; a bool is 0 or 1, never > 28",
+          "evaluated_clauses": null,
+          "determines": []
+        },
+        {
+          "values": "TFFT",
+          "p": true,
+          "feasible": false,
+          "infeasible_reason": "bool is a subclass of int",
+          "evaluated_clauses": null,
+          "determines": []
+        },
+        {
+          "values": "TFFF",
+          "p": true,
+          "feasible": false,
+          "infeasible_reason": "bool is a subclass of int; no number is both < 1 and > 28",
+          "evaluated_clauses": null,
+          "determines": []
+        },
+        {
+          "values": "FTTT",
+          "p": false,
+          "feasible": true,
+          "infeasible_reason": null,
+          "evaluated_clauses": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "determines": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ]
+        },
+        {
+          "values": "FTTF",
+          "p": true,
+          "feasible": true,
+          "infeasible_reason": null,
+          "evaluated_clauses": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "determines": [
+            "d"
+          ]
+        },
+        {
+          "values": "FTFT",
+          "p": true,
+          "feasible": true,
+          "infeasible_reason": null,
+          "evaluated_clauses": [
+            "a",
+            "b",
+            "c"
+          ],
+          "determines": [
+            "c"
+          ]
+        },
+        {
+          "values": "FTFF",
+          "p": true,
+          "feasible": false,
+          "infeasible_reason": "no number is both < 1 and > 28",
+          "evaluated_clauses": null,
+          "determines": []
+        },
+        {
+          "values": "FFTT",
+          "p": true,
+          "feasible": true,
+          "infeasible_reason": null,
+          "evaluated_clauses": [
+            "a",
+            "b"
+          ],
+          "determines": [
+            "b"
+          ]
+        },
+        {
+          "values": "FFTF",
+          "p": true,
+          "feasible": true,
+          "infeasible_reason": null,
+          "evaluated_clauses": [
+            "a",
+            "b"
+          ],
+          "determines": []
+        },
+        {
+          "values": "FFFT",
+          "p": true,
+          "feasible": true,
+          "infeasible_reason": null,
+          "evaluated_clauses": [
+            "a",
+            "b"
+          ],
+          "determines": []
+        },
+        {
+          "values": "FFFF",
+          "p": true,
+          "feasible": false,
+          "infeasible_reason": "no number is both < 1 and > 28",
+          "evaluated_clauses": null,
+          "determines": []
+        }
+      ],
+      "cacc_set": [
+        {
+          "values": "TTTT",
+          "pytest_id": "TR-L3-a_major-TTTT",
+          "majors": "a",
+          "inputs": {
+            "day": "True"
+          },
+          "expect": "raises ValueError matching 'between 1 and 28'"
+        },
+        {
+          "values": "FTTT",
+          "pytest_id": "TR-L3-abcd_major-FTTT",
+          "majors": "abcd",
+          "inputs": {
+            "day": "5"
+          },
+          "expect": "returns 5"
+        },
+        {
+          "values": "FTTF",
+          "pytest_id": "TR-L3-d_major-FTTF",
+          "majors": "d",
+          "inputs": {
+            "day": "30"
+          },
+          "expect": "raises ValueError matching 'between 1 and 28'"
+        },
+        {
+          "values": "FTFT",
+          "pytest_id": "TR-L3-c_major-FTFT",
+          "majors": "c",
+          "inputs": {
+            "day": "0"
+          },
+          "expect": "raises ValueError matching 'between 1 and 28'"
+        },
+        {
+          "values": "FFTT",
+          "pytest_id": "TR-L3-b_major-FFTT",
+          "majors": "b",
+          "inputs": {
+            "day": "5.5"
+          },
+          "expect": "raises ValueError matching 'between 1 and 28'"
+        }
+      ],
+      "racc_set": [
+        {
+          "values": "TTTT",
+          "pytest_id": "TR-L3-a_major-TTTT",
+          "majors": "a",
+          "inputs": {
+            "day": "True"
+          },
+          "expect": "raises ValueError matching 'between 1 and 28'"
+        },
+        {
+          "values": "FTTT",
+          "pytest_id": "TR-L3-abcd_major-FTTT",
+          "majors": "abcd",
+          "inputs": {
+            "day": "5"
+          },
+          "expect": "returns 5"
+        },
+        {
+          "values": "FTTF",
+          "pytest_id": "TR-L3-d_major-FTTF",
+          "majors": "d",
+          "inputs": {
+            "day": "30"
+          },
+          "expect": "raises ValueError matching 'between 1 and 28'"
+        },
+        {
+          "values": "FTFT",
+          "pytest_id": "TR-L3-c_major-FTFT",
+          "majors": "c",
+          "inputs": {
+            "day": "0"
+          },
+          "expect": "raises ValueError matching 'between 1 and 28'"
+        },
+        {
+          "values": "FFTT",
+          "pytest_id": "TR-L3-b_major-FFTT",
+          "majors": "b",
+          "inputs": {
+            "day": "5.5"
+          },
+          "expect": "raises ValueError matching 'between 1 and 28'"
+        }
+      ],
+      "implemented_rows": [
+        {
+          "values": "TTTT",
+          "pytest_id": "TR-L3-a_major-TTTT",
+          "majors": "a",
+          "inputs": {
+            "day": "True"
+          },
+          "expect": "raises ValueError matching 'between 1 and 28'"
+        },
+        {
+          "values": "FTTT",
+          "pytest_id": "TR-L3-abcd_major-FTTT",
+          "majors": "abcd",
+          "inputs": {
+            "day": "5"
+          },
+          "expect": "returns 5"
+        },
+        {
+          "values": "FTTF",
+          "pytest_id": "TR-L3-d_major-FTTF",
+          "majors": "d",
+          "inputs": {
+            "day": "30"
+          },
+          "expect": "raises ValueError matching 'between 1 and 28'"
+        },
+        {
+          "values": "FTFT",
+          "pytest_id": "TR-L3-c_major-FTFT",
+          "majors": "c",
+          "inputs": {
+            "day": "0"
+          },
+          "expect": "raises ValueError matching 'between 1 and 28'"
+        },
+        {
+          "values": "FFTT",
+          "pytest_id": "TR-L3-b_major-FFTT",
+          "majors": "b",
+          "inputs": {
+            "day": "5.5"
+          },
+          "expect": "raises ValueError matching 'between 1 and 28'"
+        }
+      ],
+      "criteria_satisfied_by_implemented_rows": {
+        "PC": true,
+        "CC": true,
+        "CoC": false,
+        "GACC": true,
+        "CACC": true,
+        "RACC": true
+      },
+      "criteria_missing_for_implemented_rows": {
+        "CoC": [
+          "TTFT",
+          "FFTF",
+          "FFFT"
+        ]
+      },
+      "cacc_set_check": {
+        "PC": true,
+        "CC": true,
+        "CoC": false,
+        "GACC": true,
+        "CACC": true,
+        "RACC": true
+      },
+      "racc_set_check": {
+        "PC": true,
+        "CC": true,
+        "CoC": false,
+        "GACC": true,
+        "CACC": true,
+        "RACC": true
+      },
+      "infeasible_rows": [
+        {
+          "values": "TTTF",
+          "reason": "a bool is 0 or 1, never > 28"
+        },
+        {
+          "values": "TTFF",
+          "reason": "no number is both < 1 and > 28"
+        },
+        {
+          "values": "TFTT",
+          "reason": "bool is a subclass of int"
+        },
+        {
+          "values": "TFTF",
+          "reason": "bool is a subclass of int; a bool is 0 or 1, never > 28"
+        },
+        {
+          "values": "TFFT",
+          "reason": "bool is a subclass of int"
+        },
+        {
+          "values": "TFFF",
+          "reason": "bool is a subclass of int; no number is both < 1 and > 28"
+        },
+        {
+          "values": "FTFF",
+          "reason": "no number is both < 1 and > 28"
+        },
+        {
+          "values": "FFFF",
+          "reason": "no number is both < 1 and > 28"
+        }
+      ],
+      "counts": {
+        "truth_table": 16,
+        "feasible_rows": 8,
+        "infeasible_rows": 8,
+        "requirements": {
+          "PC": 2,
+          "CC": 8,
+          "CoC": 8,
+          "ACC_per_variant": 8
+        },
+        "smallest_test_set": {
+          "PC": 2,
+          "CC": 2,
+          "CoC": 8,
+          "GACC": 5,
+          "CACC": 5,
+          "RACC": 5
+        },
+        "number_of_smallest_sets": {
+          "PC": 7,
+          "CC": 1,
+          "CoC": 1,
+          "GACC": 1,
+          "CACC": 1,
+          "RACC": 1
+        },
+        "all_smallest_sets": {
+          "GACC": [
+            [
+              "TTTT",
+              "FTTT",
+              "FTTF",
+              "FTFT",
+              "FFTT"
+            ]
+          ],
+          "CACC": [
+            [
+              "TTTT",
+              "FTTT",
+              "FTTF",
+              "FTFT",
+              "FFTT"
+            ]
+          ],
+          "RACC": [
+            [
+              "TTTT",
+              "FTTT",
+              "FTTF",
+              "FTFT",
+              "FFTT"
+            ]
+          ]
+        },
+        "chosen_cacc_set": 5,
+        "chosen_racc_set": 5,
+        "implemented_rows": 5
+      },
+      "subsumption_note": "",
+      "branch_coverage_from_these_tests_alone": {
+        "function": "RecurringRule.__post_init__",
+        "covered_branches": 6,
+        "num_branches": 10,
+        "percent": 60.0,
+        "note": "whole function; the missing branches are other guards outside the chosen predicate (e.g. type or name checks); both outcomes of the chosen predicate's own decision are taken"
+      }
+    }
+  ]
+}
