@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Accounts{% endblock %}
+{% block content %}
+<h1>Accounts</h1>
+<div class="layout">
+  <section class="surface" aria-labelledby="balances-heading">
+    <h2 id="balances-heading">Balances</h2>
+    {% if accounts %}
+      <ul class="ledger" role="list" aria-label="Account balances">
+      {% for account in accounts.values() %}
+        <li>
+          <strong>{{ account.name }}</strong>
+          <span class="amount">{{ account.balance | money(account.currency) }} <small>{{ account.currency }}</small></span>
+        </li>
+      {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty">No accounts yet.</p>
+    {% endif %}
+  </section>
+  <section class="surface" aria-labelledby="account-heading">
+    <h2 id="account-heading">Add an account</h2>
+    <form action="{{ url_for('accounts') }}" method="post" aria-labelledby="account-heading">
+      {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+      <label for="name">Account name</label>
+      <input id="name" name="name" required maxlength="80" value="{{ form.get('name', '') }}">
+      <label for="balance">Opening balance</label>
+      <input id="balance" name="balance" required inputmode="decimal" value="{{ form.get('balance', '0.00') }}">
+      <label for="currency">Currency code</label>
+      <input id="currency" name="currency" required maxlength="3" value="{{ form.get('currency', 'USD') }}">
+      <button type="submit">Add account</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

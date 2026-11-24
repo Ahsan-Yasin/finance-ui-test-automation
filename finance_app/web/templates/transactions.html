@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Transactions{% endblock %}
+{% block content %}
+<h1>Transactions</h1>
+<div class="layout">
+  <section class="surface" aria-labelledby="ledger-heading">
+    <h2 id="ledger-heading">Ledger</h2>
+    <form class="search" action="{{ url_for('transactions') }}" role="search" aria-label="Transaction search">
+      <div>
+        <label for="query">Search transactions</label>
+        <input id="query" name="q" type="search" value="{{ query }}">
+      </div>
+      <button class="secondary" type="submit">Search</button>
+    </form>
+    {% if query %}<p class="filter"><a href="{{ url_for('transactions') }}">Clear search</a></p>{% endif %}
+    {% if rows %}
+      <ul class="ledger" role="list" aria-label="Transaction results">
+        {% for account, transaction in rows %}
+          <li>
+            <span><strong>{{ transaction.description or transaction.category | capitalize }}</strong>
+              <small>{{ transaction.category }} · {{ account }}</small></span>
+            <span class="amount {{ transaction.kind }}">
+              {% if transaction.kind == 'income' %}+{% endif %}{{ (transaction.amount if transaction.kind == 'income' else -transaction.amount) | money(accounts[account].currency) }}
+              <small><time datetime="{{ transaction.date.isoformat() }}">{{ transaction.date.isoformat() }}</time></small>
+            </span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% elif query %}
+      <p class="empty" role="status">No transactions match your search.</p>
+    {% else %}
+      <p class="empty">No transactions yet.</p>
+    {% endif %}
+  </section>
+  <section class="surface" aria-labelledby="entry-heading">
+    <h2 id="entry-heading">Record a transaction</h2>
+    {% if accounts %}
+      <form action="{{ url_for('transactions') }}" method="post" aria-labelledby="entry-heading">
+        {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+        <label for="account">Account</label>
+        <select id="account" name="account">
+          {% for name in accounts %}
+            <option{% if form.get('account') == name %} selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+        <div class="pair">
+          <div>
+            <label for="kind">Type</label>
+            <select id="kind" name="kind">
+              <option value="expense"{% if form.get('kind') == 'expense' %} selected{% endif %}>Expense</option>
+              <option value="income"{% if form.get('kind') == 'income' %} selected{% endif %}>Income</option>
+            </select>
+          </div>
+          <div>
+            <label for="amount">Amount</label>
+            <input id="amount" name="amount" required inputmode="decimal" value="{{ form.get('amount', '') }}">
+          </div>
+        </div>
+        <label for="category">Category</label>
+        <input id="category" name="category" required maxlength="60" value="{{ form.get('category', '') }}">
+        <label for="description">Description <span class="optional">(optional)</span></label>
+        <input id="description" name="description" maxlength="120" value="{{ form.get('description', '') }}">
+        <button type="submit">Save transaction</button>
+      </form>
+    {% else %}
+      <p class="empty"><a href="{{ url_for('accounts') }}">Add an account</a> to record transactions.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
