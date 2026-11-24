@@ -1,0 +1,43 @@
+name: Merge a reviewed pull request
+
+on:
+  workflow_dispatch:
+    inputs:
+      number:
+        description: Pull request number
+        required: true
+        type: number
+
+permissions:
+  actions: write
+  checks: read
+  contents: write
+  pull-requests: write
+
+jobs:
+  merge:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency: finance-main-merge
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ inputs.number }}
+    steps:
+      - name: Verify the PR and its test run, then squash merge
+        shell: bash
+        run: |
+          pr="$(gh pr view "$PR_NUMBER" --json baseRefName,isCrossRepository,isDraft,headRefOid,state,reviewDecision)"
+          jq -e '.state == "OPEN" and .baseRefName == "main" and
+            (.isCrossRepository | not) and (.isDraft | not) and .reviewDecision != "CHANGES_REQUESTED"' <<< "$pr"
+          head_sha="$(jq -r '.headRefOid' <<< "$pr")"
+          relation="$(gh api "repos/$GH_REPO/compare/main...$head_sha" --jq .status)"
+          if [[ "$relation" != ahead ]]; then
+            echo "Update the pull request branch with the latest main and rerun the checks."
+            exit 1
+          fi
+          checks="$(gh pr checks "$PR_NUMBER" --json name,state,workflow)"
+          jq -e 'any(.[]; .name == "Merge gate" and .workflow == "Finance test automation" and .state == "SUCCESS")' <<< "$checks"
+          gh pr merge "$PR_NUMBER" --squash --match-head-commit "$head_sha"
+          gh workflow run finance-tests.yml --ref main
