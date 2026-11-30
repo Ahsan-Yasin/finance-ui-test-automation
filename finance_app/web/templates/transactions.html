@@ -2,6 +2,14 @@
 {% block title %}Transactions{% endblock %}
 {% block content %}
 <h1>Transactions</h1>
+<dl class="ledger-overview" aria-label="Ledger summary">
+  <div><dt>Accounts</dt><dd>{{ accounts | length }}</dd></div>
+  <div><dt>Ledger entries</dt><dd>{{ entry_count }}</dd></div>
+  <div class="currency-summary">
+    <dt>Balances by currency</dt>
+    <dd>{% for currency, balance in balances %}<span>{{ balance | money(currency) }} <small>{{ currency }}</small></span>{% else %}<span>None yet</span>{% endfor %}</dd>
+  </div>
+</dl>
 <div class="layout">
   <section class="surface" aria-labelledby="ledger-heading">
     <h2 id="ledger-heading">Ledger</h2>
@@ -30,9 +38,14 @@
       <p class="empty" role="status">No transactions match your search.</p>
     {% else %}
       <p class="empty">No transactions yet.</p>
+      {% if not accounts %}
+        <form class="sample-form" action="{{ url_for('load_sample') }}" method="post">
+          <button class="secondary" type="submit">Load sample ledger</button>
+        </form>
+      {% endif %}
     {% endif %}
   </section>
-  <section class="surface" aria-labelledby="entry-heading">
+  <section class="surface entry-surface" aria-labelledby="entry-heading">
     <h2 id="entry-heading">Record a transaction</h2>
     {% if accounts %}
       <form action="{{ url_for('transactions') }}" method="post" aria-labelledby="entry-heading">

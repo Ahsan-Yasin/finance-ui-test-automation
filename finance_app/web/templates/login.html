@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% set registering = request.endpoint == 'register' %}
+{% set action = 'Create profile' if registering else 'Sign in' %}
+{% block title %}{{ action }}{% endblock %}
+{% block head %}<script src="{{ url_for('static', filename='password-visibility.js') }}" defer></script>{% endblock %}
+{% block content %}
+<div class="login-layout">
+  <section class="login-form" aria-labelledby="sign-in-heading">
+    <h1 id="sign-in-heading">{{ action }}</h1>
+    <form action="{{ url_for(request.endpoint) }}" method="post" aria-labelledby="sign-in-heading"{% if error %} aria-describedby="sign-in-error"{% endif %}>
+      <label for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="80" value="{{ username }}">
+      <label for="password">Password</label>
+      <div class="password-field">
+        <input id="password" name="password" type="password" autocomplete="{{ 'new-password' if registering else 'current-password' }}" required{% if error %} aria-describedby="sign-in-error" aria-invalid="true" autofocus{% endif %}>
+        <button id="password-visibility" class="secondary" type="button" aria-controls="password" aria-label="Show password" hidden>Show</button>
+      </div>
+      {% if error %}<p class="notice error" id="sign-in-error" role="alert">{{ error }}</p>{% endif %}
+      <button class="sign-in-button" type="submit">{{ action }}</button>
+    </form>
+    {% if registering %}
+      <p class="access-link">Already have a profile? <a href="{{ url_for('login') }}">Sign in</a></p>
+    {% else %}
+      <p class="access-link"><a href="{{ url_for('register') }}">Create a profile</a> for your own practice ledger.</p>
+    {% endif %}
+  </section>
+  <aside class="demo-access" aria-labelledby="demo-heading">
+    <h2 id="demo-heading">Demo access</h2>
+    <p>Each profile has its own accounts, balances, and transactions.</p>
+    <dl>
+      <div><dt>Profiles</dt><dd><code>{{ profiles | join(', ') }}</code></dd></div>
+      <div><dt>Password</dt><dd><code>{{ demo_password }}</code></dd></div>
+    </dl>
+  </aside>
+</div>
+{% endblock %}

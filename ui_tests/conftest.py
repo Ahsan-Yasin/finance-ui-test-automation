@@ -14,14 +14,14 @@ from uuid import uuid4
 
 import allure
 import pytest
-from playwright.sync_api import Error as PlaywrightError, Page
+from playwright.sync_api import Error as PlaywrightError, Page, expect
 from redis import Redis
 from werkzeug.serving import make_server
 
 from finance_app.controller import AppController
 from finance_app.web import create_app
 from ui_automation.data_sources import ExcelSearchCases, RedisSearchCases, SearchCases, SqliteSearchCases
-from ui_automation.pages import AccountsPage, TransactionsPage
+from ui_automation.pages import AccessPage, AccountsPage, TransactionsPage
 
 
 DATA = Path(__file__).parent / "data"
@@ -74,6 +74,23 @@ def browser_evidence(page, browser_name, request):
     # BDD steps load this fixture dynamically, outside the static fixture map.
     request.node.stash[EVIDENCE] = evidence
     return evidence
+
+
+@pytest.fixture
+def login_page(browser_evidence, live_url):
+    return AccessPage(browser_evidence.page, live_url)
+
+
+@pytest.fixture
+def registration_page(browser_evidence, live_url):
+    return AccessPage(browser_evidence.page, live_url, registering=True)
+
+
+@pytest.fixture
+def signed_in(login_page, transactions_page):
+    login_page.open()
+    login_page.enter_credentials("demo", "123")
+    expect(login_page.page).to_have_url(transactions_page.url)
 
 
 @pytest.fixture

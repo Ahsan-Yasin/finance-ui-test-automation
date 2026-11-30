@@ -3,18 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f5f7">
+  <meta name="theme-color" content="#f5f6f1">
   <title>{% block title %}{% endblock %} · Finance Manager</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='ledger.css') }}">
+  {% block head %}{% endblock %}
 </head>
 <body>
   <header class="topbar">
     <div class="shell topbar-inner">
-      <a class="brand" href="{{ url_for('transactions') }}">Finance Manager</a>
+      <a class="brand" href="{{ url_for('index') }}">Finance Manager</a>
+      {% if session.get('username') %}
       <nav aria-label="Main navigation">
         <a href="{{ url_for('transactions') }}"{% if request.endpoint == 'transactions' %} aria-current="page"{% endif %}>Transactions</a>
         <a href="{{ url_for('accounts') }}"{% if request.endpoint == 'accounts' %} aria-current="page"{% endif %}>Accounts</a>
       </nav>
+      <form class="sign-out" action="{{ url_for('logout') }}" method="post">
+        <span class="profile-name" aria-label="Current profile">{{ session['username'] }}</span>
+        <button class="secondary" type="submit">Sign out</button>
+      </form>
+      {% endif %}
     </div>
   </header>
   <main class="shell">

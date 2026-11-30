@@ -23,6 +23,25 @@ class FinancePage:
         # submission independent of headless pointer placement.
         form.get_by_role("button", name=label, exact=True).press("Enter")
 
+    def sign_out(self) -> None:
+        self.page.get_by_role("button", name="Sign out", exact=True).press("Enter")
+
+
+class AccessPage(FinancePage):
+    def __init__(self, page: Page, base_url: str, *, registering: bool = False):
+        super().__init__(page, base_url, "register" if registering else "login")
+        self.action = "Create profile" if registering else "Sign in"
+        self.form = page.get_by_role("form", name=self.action)
+        self.username = self.form.get_by_label("Username", exact=True)
+        self.password = self.form.get_by_label("Password", exact=True)
+        self.show_password = self.form.get_by_role("button", name="Show password", exact=True)
+        self.hide_password = self.form.get_by_role("button", name="Hide password", exact=True)
+
+    def enter_credentials(self, username: str, password: str) -> None:
+        self.username.fill(username)
+        self.password.fill(password)
+        self.submit(self.form, self.action)
+
 
 class AccountsPage(FinancePage):
     def __init__(self, page: Page, base_url: str):
@@ -50,6 +69,11 @@ class TransactionsPage(FinancePage):
         self.results = page.get_by_role("list", name="Transaction results")
         self.entries = self.results.get_by_role("listitem")
         self.empty = page.get_by_text("No transactions yet.", exact=True)
+        self.profile = page.locator(".profile-name")
+        self.sample = page.get_by_role("button", name="Load sample ledger", exact=True)
+
+    def load_sample(self) -> None:
+        self.sample.press("Enter")
 
     def record(self, account: str, kind: str, amount: str, category: str, description: str) -> None:
         self._fill_transaction(account, kind, amount, category, description)
